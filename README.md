@@ -21,6 +21,32 @@ Where bundles go: `markdownify <path-or-url>` writes the whole bundle to `~/.cac
 worktree that converted them is gone, while a bundle written to `--out` (a harness run, an experiment) is the
 caller's. `markdownify check` refuses a source-only directory ("not a complete bundle … (source only)").
 
+## API
+
+Full shapes: [CONTRACT.md](CONTRACT.md) (bundle §2, span index §3, invariants §4, ledger §5, KPIs §6, converter seam
+in `src/markdownify/converters.py`). Proved by [the release gate](#release-gate).
+
+**Commands**
+- `markdownify <file-or-url>… [--out DIR]` — PDF / HTML / PNG / JPEG / WebP → a bundle (`source.<ext>`, `source.json`,
+  `document.md`, `index.json`, `ledger.json`, `kpis.json`); prints its path and KPI line. No `--out` → the cache's
+  `bundles/<sha256>/`; with `--out` the cache keeps the source only. Refused host / unreadable type → exit 1, one line.
+- `… --pipeline A|B|AB [--model claude|codex]` — A (default) parses, no model; B/AB call a model (`--model` with A → exit 2).
+- `markdownify capture <url> [--keep link,html,snapshot,pdf,single,archive] [--out DIR] [--dry-sizes]` — one headless
+  visit, every level's size printed, the kept levels kept, the HTML converted with snapshot boxes.
+- `markdownify check <bundle>…` — the five invariants (faithful, traceable, accounted, well formed, pinned); exit 1 on any failure.
+- `markdownify view <bundle-or-source> [--port N]` — serves the source ⇄ markdown page on 127.0.0.1, prints the URL, opens no window.
+- `mdify …` — deprecated alias of `markdownify`; says so on stderr.
+
+**Python**
+- `markdownify.bundle.build(target, out=None, *, cache=None, reader=False) → Built(directory, kpis)`;
+  `bundle.load(directory) → (source.json, index.json, ledger.json, document.md, Source)`;
+  `bundle.converter_for(media_type)` → converter module, or `NoConverter`.
+- `markdownify.check.check(directory) → [Result(number, name, ok, summary, failures)]` ×5; `IncompleteBundle` for a partial directory.
+- `markdownify.capture.capture(url, keep, out) → Captured(…, built)`; `capture.parse_keep(text)` (`ValueError` on an unknown level).
+- `markdownify.view.Server(bundle, port=0)` (`.url`, `NotABundle`).
+- Converter seam (`markdownify.converters`): `convert(Source) → Conversion(markdown, blocks, words, dropped, pages)`,
+  `inventory(Source) → [SourceWord]`, `text_under(Source, grounding) → str`; converters never write files.
+
 ## Three pipelines: `--pipeline A|B|AB`
 
 ```
@@ -121,3 +147,38 @@ Tests: `uv run pytest tests/test_view.py` (server and command); `uv run pytest t
 the page in headless Chromium on cached bundles and measures every link (`getBoundingClientRect` against the bundle's
 own geometry, ±1 px). `uv run python tests/test_view_journey.py --media` also records the hero video and stills into
 `reports/media/view/`.
+
+## Release gate
+
+`tests/test_api.py` holds one test per promise in [API](#api), each calling the commands as subprocesses or the
+public modules, against local fixtures only (a local `http.server` stands in for the web).
+
+| promise | test (`tests/test_api.py::…`) |
+|---|---|
+| `--out DIR` writes the whole bundle and prints its KPIs | `test_convert_writes_the_whole_bundle_to_out` |
+| no `--out` → `cache/bundles/<sha256>/` | `test_convert_without_out_writes_to_the_cache_by_sha256` |
+| with `--out` the cache keeps the source only | `test_out_leaves_only_the_source_in_the_cache` |
+| a URL is fetched politely and recorded in `source.json` | `test_convert_a_url_records_where_it_came_from` |
+| refused hosts exit 1 without a request | `test_refused_hosts_fail_cleanly_without_a_request` |
+| an unreadable type exits 1, one line | `test_unknown_media_type_fails_cleanly` |
+| `--model` needs B or AB | `test_model_needs_pipeline_b_or_ab` |
+| `mdify` still works and says it is deprecated | `test_mdify_is_a_deprecated_alias` |
+| `build()` → directory + every KPI, equal to `kpis.json` | `test_build_returns_the_bundle_directory_and_its_kpis` |
+| every linked word reads back as itself in the source | `test_every_linked_word_points_at_its_own_text_in_the_source` |
+| a digital PDF: coverage and traceability 1.0, `check` green | `test_a_pdf_converts_with_every_word_linked` |
+| converters are picked by media type | `test_converters_are_chosen_by_media_type` |
+| `check` → five invariants, all ok on a fresh bundle | `test_check_passes_a_fresh_bundle_on_all_five_invariants` |
+| an edited `document.md` fails `pinned`, exit 1 | `test_check_catches_an_edited_document` |
+| a partial directory is refused cleanly | `test_check_refuses_an_incomplete_bundle` |
+| `capture --keep` keeps exactly those levels and converts | `test_capture_keeps_the_chosen_levels_and_converts_the_html` |
+| an unknown `--keep` level is a usage error | `test_capture_rejects_an_unknown_level` |
+| `view` serves on 127.0.0.1, no window | `test_view_serves_the_bundle_on_localhost_without_a_browser` |
+| `view.Server` refuses a partial bundle | `test_view_server_refuses_an_incomplete_bundle` |
+| a converter reads without writing; inventory is independent | `test_converter_seam_reads_a_source_without_writing_files` |
+
+Gate: 20 tests. Full suite: 232 passed (~2 min; needs `/usr/bin/node` with `html_tool/node_modules`, and Playwright's
+Chromium for the capture and view-journey tests). Rerun:
+
+```bash
+uv run --directory /home/bam/markdownify --all-extras pytest -q
+```
