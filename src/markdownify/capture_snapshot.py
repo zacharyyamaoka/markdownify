@@ -1,6 +1,9 @@
 """The `snapshot` capture level's words (CONTRACT §2.1, §3.3): every visible word's box as the browser measured it,
 stored beside `snapshot.jpg`, and each converter word's `snapshot` grounding derived from them.
 
+The writing half (`words_file`, `dump`, the schema and file names) moved to `source_capture.snapshot` on 2026-12-10
+with the browser visit that measures the words; attaching them to a conversion and checking them stay here.
+
 `snapshot.json` (compact; one row per measured word):
 
     {"schema": "markdownify/snapshot@0", "image": "snapshot.jpg", "width": <px>, "height": <px>,
@@ -27,53 +30,15 @@ from __future__ import annotations
 import bisect
 import difflib
 import functools
-import io
 import json
 import pathlib
 
+from source_capture.snapshot import DIGITS, IMAGE_NAME, SCHEMA, WORDS_NAME, dump, words_file  # noqa: F401
+
 from . import align
 
-SCHEMA = "markdownify/snapshot@0"
-IMAGE_NAME = "snapshot.jpg"
-WORDS_NAME = "snapshot.json"
-DIGITS = 5          # 0–1 coordinates to 1e-5: a fifth of a pixel on a 20 000 px tall page
 MIN_RUN = 3         # fallback: a lone equal word is a coincidence; three in order are the same text
 _OVERLAP = 0.5      # a measured word lies under a box when their overlap covers half of the smaller one
-
-
-# --- writing ----------------------------------------------------------------------------------------------------
-def words_file(measured: dict, image_jpeg: bytes) -> dict:
-    """snapshot.json's content from the browser's walk and the screenshot it describes."""
-    from PIL import Image
-
-    with Image.open(io.BytesIO(image_jpeg)) as image:
-        width, height = image.size
-    xpaths: dict[str, int] = {}
-
-    def number(xpath: str) -> int:
-        return xpaths.setdefault(xpath, len(xpaths))
-
-    def scaled(box) -> list[float]:
-        x0, y0, x1, y1 = box
-        return [round(min(max(x0 / width, 0.0), 1.0), DIGITS), round(min(max(y0 / height, 0.0), 1.0), DIGITS),
-                round(min(max(x1 / width, 0.0), 1.0), DIGITS), round(min(max(y1 / height, 0.0), 1.0), DIGITS)]
-
-    # WHY divide CSS px by image px: the context runs at device_scale_factor 1, so one CSS px is one image px; the
-    # page's own size is recorded too, so a screenshot Chromium cropped (> 16 384 px wide, say) shows up as a mismatch.
-    words = []
-    for text, xpath, ordinal, box, *parts in measured["words"]:
-        row = [text, number(xpath), ordinal, *scaled(box)]
-        if parts:
-            row.append([[characters, scaled(part) if part else None] for characters, part in parts[0]])
-        words.append(row)
-    images = [[alt, number(xpath), *scaled(box)] for alt, xpath, box in measured["images"]]
-    return {"schema": SCHEMA, "image": IMAGE_NAME, "width": width, "height": height,
-            "css_width": measured["css_width"], "css_height": measured["css_height"], "walked": measured["walked"],
-            "xpaths": list(xpaths), "words": words, "images": images}
-
-
-def dump(content: dict) -> bytes:
-    return json.dumps(content, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
 
 # --- attaching boxes to a conversion -------------------------------------------------------------------------------

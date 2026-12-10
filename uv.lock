@@ -1236,6 +1236,62 @@ wheels = [
 ]
 
 [[package]]
+name = "markdownify"
+version = "0.1.0"
+source = { editable = "." }
+dependencies = [
+    { name = "pdfplumber" },
+    { name = "rapidfuzz" },
+    { name = "source-capture" },
+]
+
+[package.optional-dependencies]
+capture = [
+    { name = "pillow" },
+    { name = "source-capture", extra = ["replay"] },
+]
+harness = [
+    { name = "apted" },
+    { name = "img2pdf" },
+    { name = "jiwer" },
+    { name = "lxml" },
+    { name = "playwright" },
+    { name = "pymupdf" },
+]
+pdf = [
+    { name = "docling" },
+    { name = "torch" },
+    { name = "torchvision" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "apted", marker = "extra == 'harness'", specifier = ">=1.0" },
+    { name = "docling", marker = "extra == 'pdf'", specifier = ">=2.50" },
+    { name = "img2pdf", marker = "extra == 'harness'", specifier = ">=0.5" },
+    { name = "jiwer", marker = "extra == 'harness'", specifier = ">=3.0" },
+    { name = "lxml", marker = "extra == 'harness'", specifier = ">=5" },
+    { name = "pdfplumber", specifier = ">=0.11" },
+    { name = "pillow", marker = "extra == 'capture'", specifier = ">=10" },
+    { name = "playwright", marker = "extra == 'harness'", specifier = ">=1.48" },
+    { name = "pymupdf", marker = "extra == 'harness'", specifier = ">=1.24" },
+    { name = "rapidfuzz", specifier = ">=3.9" },
+    { name = "source-capture", git = "https://github.com/zacharyyamaoka/source_capture?rev=v0.1" },
+    { name = "source-capture", extras = ["replay"], marker = "extra == 'capture'", git = "https://github.com/zacharyyamaoka/source_capture?rev=v0.1" },
+    { name = "torch", marker = "extra == 'pdf'", index = "https://download.pytorch.org/whl/cu128" },
+    { name = "torchvision", marker = "extra == 'pdf'", index = "https://download.pytorch.org/whl/cu128" },
+]
+provides-extras = ["pdf", "capture", "harness"]
+
+[package.metadata.requires-dev]
+dev = [{ name = "pytest", specifier = ">=8" }]
+
+[[package]]
 name = "marko"
 version = "2.2.5"
 source = { registry = "https://pypi.org/simple" }
@@ -1356,64 +1412,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/33/05/55884815414c9706a23deca150b72c25a62109e65b0b6ce232077802c719/markupsafe-3.0.4-cp315-cp315t-win_amd64.whl", hash = "sha256:4f6e0852a0283b1b1fd776eeb7b766a5f440b3e2bd31ab51af3b400585f3965c", size = 14522, upload-time = "2026-10-02T23:06:54.729Z" },
     { url = "https://files.pythonhosted.org/packages/92/f9/ecbde7149e95b8a0f18e16d5d747f7dc06049d5da2e4f77f6f5e4a1f46a8/markupsafe-3.0.4-cp315-cp315t-win_arm64.whl", hash = "sha256:39dbacefc411633db5b4378b066a9aca70a3d7e2922c9e578d825f844026eeba", size = 14417, upload-time = "2026-10-02T23:06:56.246Z" },
 ]
-
-[[package]]
-name = "markdownify"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "pdfplumber" },
-    { name = "rapidfuzz" },
-]
-
-[package.optional-dependencies]
-capture = [
-    { name = "pillow" },
-    { name = "playwright" },
-    { name = "wacz" },
-    { name = "warcio" },
-]
-harness = [
-    { name = "apted" },
-    { name = "img2pdf" },
-    { name = "jiwer" },
-    { name = "lxml" },
-    { name = "playwright" },
-    { name = "pymupdf" },
-]
-pdf = [
-    { name = "docling" },
-    { name = "torch" },
-    { name = "torchvision" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "apted", marker = "extra == 'harness'", specifier = ">=1.0" },
-    { name = "docling", marker = "extra == 'pdf'", specifier = ">=2.50" },
-    { name = "img2pdf", marker = "extra == 'harness'", specifier = ">=0.5" },
-    { name = "jiwer", marker = "extra == 'harness'", specifier = ">=3.0" },
-    { name = "lxml", marker = "extra == 'harness'", specifier = ">=5" },
-    { name = "pdfplumber", specifier = ">=0.11" },
-    { name = "pillow", marker = "extra == 'capture'", specifier = ">=10" },
-    { name = "playwright", marker = "extra == 'capture'", specifier = ">=1.48" },
-    { name = "playwright", marker = "extra == 'harness'", specifier = ">=1.48" },
-    { name = "pymupdf", marker = "extra == 'harness'", specifier = ">=1.24" },
-    { name = "rapidfuzz", specifier = ">=3.9" },
-    { name = "torch", marker = "extra == 'pdf'", index = "https://download.pytorch.org/whl/cu128" },
-    { name = "torchvision", marker = "extra == 'pdf'", index = "https://download.pytorch.org/whl/cu128" },
-    { name = "wacz", marker = "extra == 'capture'", specifier = ">=0.5" },
-    { name = "warcio", marker = "extra == 'capture'", specifier = ">=1.7" },
-]
-provides-extras = ["pdf", "capture", "harness"]
-
-[package.metadata.requires-dev]
-dev = [{ name = "pytest", specifier = ">=8" }]
 
 [[package]]
 name = "mdurl"
@@ -3184,6 +3182,28 @@ sdist = { url = "https://files.pythonhosted.org/packages/19/63/0b6bae54546aed98d
 wheels = [
     { url = "https://files.pythonhosted.org/packages/07/66/473f7ca0be0b06e38ee8c85ee2db184e3981bd769fac2e7c19c8a8865211/soupsieve-3.0.4-py3-none-any.whl", hash = "sha256:8412826614f9c632227067d0985aeb9f584bd15efc852955430e097a9fe7afbf", size = 42458, upload-time = "2026-10-22T00:45:24.843Z" },
 ]
+
+[[package]]
+name = "source-capture"
+version = "0.1.0"
+source = { git = "https://github.com/zacharyyamaoka/source_capture?rev=v0.1#ddbd54cdc256d6e1aa3b69719f67a7025b734076" }
+dependencies = [
+    { name = "source-msgs" },
+]
+
+[package.optional-dependencies]
+replay = [
+    { name = "numpy" },
+    { name = "pillow" },
+    { name = "playwright" },
+    { name = "wacz" },
+    { name = "warcio" },
+]
+
+[[package]]
+name = "source-msgs"
+version = "0.1.0"
+source = { git = "https://github.com/zacharyyamaoka/source_msgs?rev=v0.1#11f5bd9119ddd5cd7c1cc9594103aeb0ffbb3cee" }
 
 [[package]]
 name = "surt"

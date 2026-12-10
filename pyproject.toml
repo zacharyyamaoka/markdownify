@@ -6,13 +6,15 @@ requires-python = ">=3.12"
 dependencies = [
     "pdfplumber>=0.11",
     "rapidfuzz>=3.9",
+    # WHY: the polite fetcher, the cache and the web capture levels moved there (2026-12-10); stdlib + source-msgs only.
+    "source-capture @ git+https://github.com/zacharyyamaoka/source_capture@v0.1",
 ]
 
 [project.optional-dependencies]
 # WHY an extra: docling pulls torch and its layout models (GBs); the core, the checker and the HTML path don't need it.
 pdf = ["docling>=2.50", "torch", "torchvision"]
-# Web capture (CONTRACT §2.1): WARC records and the WACZ package, both Webrecorder's, stock.
-capture = ["warcio>=1.7", "wacz>=0.5", "playwright>=1.48", "pillow>=10"]
+# Web capture (CONTRACT §2.1): source_capture's browser levels (Playwright, Webrecorder's warcio + py-wacz), stock.
+capture = ["source-capture[replay] @ git+https://github.com/zacharyyamaoka/source_capture@v0.1", "pillow>=10"]
 # The round-trip harness (the ruler) — kept apart from the pipelines it grades.
 harness = ["playwright>=1.48", "pymupdf>=1.24", "img2pdf>=0.5", "apted>=1.0", "lxml>=5", "jiwer>=3.0"]
 
@@ -27,6 +29,9 @@ dev = ["pytest>=8"]
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/markdownify"]

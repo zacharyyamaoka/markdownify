@@ -45,6 +45,8 @@ levels you chose and deletes the rest. Then the HTML is converted as `markdownif
 kept every word also carries its box on it (CONTRACT §3.3). WHY sizes first (Zach, 2026-10-29): "provide all the
 options and then provide the estimate of the storage size, so then the user can pick."
 
+**The capture itself lives in [source_capture](https://github.com/zacharyyamaoka/source_capture)** since 2026-12-10: the polite fetcher, the cache, the browser visit and every level below are its code, and `markdownify capture` adds the conversion. `markdownify.fetch`, `.cache` and `.capture_*` are thin re-exports, so existing imports keep working.
+
 | level | files | holds |
 |---|---|---|
 | `link` | `source.json` | where and when, plus the visit's request count and every level's size; always kept |
@@ -59,8 +61,8 @@ options and then provide the estimate of the storage size, so then the user can 
   cites. RobotParts, which stores the captured copy "for traceability", should pass `--keep html,snapshot,archive`
   for a page it cites.
 - **`--dry-sizes`** visits and measures, keeps nothing.
-- **`single` is a second visit.** SingleFile (`single-file-cli`, pinned in `tools/singlefile/`; install once with
-  `pnpm --dir tools/singlefile install`) drives a browser of its own, so it runs only when `single` is kept or for
+- **`single` is a second visit.** SingleFile (`single-file-cli`, pinned in source_capture; install once with
+  `source-capture install-singlefile`) drives a browser of its own, so it runs only when `single` is kept or for
   `--dry-sizes`; otherwise its row says "not built". It goes through the same gate as the page (refused hosts,
   robots.txt, one request per second per host) and blocks refused hosts inside the page, but can't re-check robots.txt
   for a frame or redirect. It is a display copy: the converter keeps reading `source.html`. WHY not the converter's
@@ -74,7 +76,7 @@ options and then provide the estimate of the storage size, so then the user can 
   delivered HTML holds (a page that builds itself with JS), the capture warns; the snapshot and archive still hold
   what the scripts built.
 - **Checking:** `markdownify check` also tests each word's snapshot box: the words measured under the box must contain the
-  word. `markdownify.capture_replay.replay(<bundle>)` reloads the page from `source.wacz` alone, with the network blocked,
+  word. `source_capture.replay.replay(<bundle>)` (also importable as `markdownify.capture_replay`) reloads the page from `source.wacz` alone, with the network blocked,
   and returns its pixel difference from `snapshot.jpg`.
 - **Opening the archive:** `markdownify view <bundle>` shows a "Full archive" button when `source.wacz` was kept. It opens
   the archive in a new tab in ReplayWeb.page (2.5.4, vendored unmodified in `viewer/vendor/replaywebpage/`) at the
