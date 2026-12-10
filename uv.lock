@@ -1281,8 +1281,8 @@ requires-dist = [
     { name = "playwright", marker = "extra == 'harness'", specifier = ">=1.48" },
     { name = "pymupdf", marker = "extra == 'harness'", specifier = ">=1.24" },
     { name = "rapidfuzz", specifier = ">=3.9" },
-    { name = "source-capture", git = "https://github.com/zacharyyamaoka/source_capture?rev=v0.2" },
-    { name = "source-capture", extras = ["replay"], marker = "extra == 'capture'", git = "https://github.com/zacharyyamaoka/source_capture?rev=v0.2" },
+    { name = "source-capture", git = "https://github.com/zacharyyamaoka/source_capture?rev=v0.3" },
+    { name = "source-capture", extras = ["replay"], marker = "extra == 'capture'", git = "https://github.com/zacharyyamaoka/source_capture?rev=v0.3" },
     { name = "torch", marker = "extra == 'pdf'", index = "https://download.pytorch.org/whl/cu128" },
     { name = "torchvision", marker = "extra == 'pdf'", index = "https://download.pytorch.org/whl/cu128" },
 ]
@@ -3185,11 +3185,8 @@ wheels = [
 
 [[package]]
 name = "source-capture"
-version = "0.2.0"
-source = { git = "https://github.com/zacharyyamaoka/source_capture?rev=v0.2#6e94862a69d880962839fac6cda033c9b495abd1" }
-dependencies = [
-    { name = "source-msgs" },
-]
+version = "0.3.0"
+source = { git = "https://github.com/zacharyyamaoka/source_capture?rev=v0.3#a21539809137214ce5e658711811cfe20c0fb6af" }
 
 [package.optional-dependencies]
 replay = [
@@ -3199,11 +3196,6 @@ replay = [
     { name = "wacz" },
     { name = "warcio" },
 ]
-
-[[package]]
-name = "source-msgs"
-version = "0.2.0"
-source = { git = "https://github.com/zacharyyamaoka/source_msgs?rev=v0.2#9a9027cfaa5db2b930881bc2a75e10b604ea138a" }
 
 [[package]]
 name = "surt"
